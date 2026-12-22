@@ -1,0 +1,62 @@
+{
+  "name": "inditex-podcasts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SPA de podcasts musicales para la prueba técnica de Inditex",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "dev": "webpack serve --config webpack.dev.cjs",
+    "build": "npm run typecheck && webpack --config webpack.prod.cjs",
+    "preview": "node scripts/serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "dompurify": "3.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "css-loader": "7.1.5",
+    "css-minimizer-webpack-plugin": "8.0.0",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.15.1",
+    "html-webpack-plugin": "5.6.8",
+    "jsdom": "31.3.0",
+    "mini-css-extract-plugin": "2.10.2",
+    "prettier": "3.10.3",
+    "style-loader": "4.0.0",
+    "ts-loader": "9.6.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2",
+    "webpack": "5.114.2",
+    "webpack-cli": "7.3.3",
+    "webpack-dev-server": "6.4.1",
+    "webpack-merge": "6.0.1"
+  }
+}
