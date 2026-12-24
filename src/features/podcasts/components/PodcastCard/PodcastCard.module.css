@@ -1,6 +1,6 @@
 .card {
   position: relative;
-  padding-top: 44px;
+  padding-top: 40px;
 }
 
 .link {
@@ -20,7 +20,7 @@
 
 .image {
   position: absolute;
-  top: -44px;
+  top: -40px;
   left: 50%;
   width: 110px;
   aspect-ratio: 1;
