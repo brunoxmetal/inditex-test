@@ -6,7 +6,13 @@ export function PodcastCard({ podcast }: PodcastCardProps) {
   return (
     <article className={styles.card}>
       <Link className={styles.link} to={`/podcast/${podcast.id}`}>
-        <img className={styles.image} src={podcast.imageUrl} alt={`${podcast.title} cover`} />
+        <img
+          className={styles.image}
+          src={podcast.imageUrl}
+          alt={`${podcast.title} cover`}
+          loading="lazy"
+          decoding="async"
+        />
         <h2 className={styles.title}>{podcast.title}</h2>
         <p className={styles.author}>Author: {podcast.author}</p>
       </Link>
