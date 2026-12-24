@@ -1,25 +1,22 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { App } from '@/app/App';
+import { routes } from '@/app/routes';
+
+function renderApp() {
+  const router = createMemoryRouter(routes, { initialEntries: ['/'] });
+  return render(<RouterProvider router={router} />);
+}
 
 describe('App', () => {
   it('renders the brand link to the home route', () => {
-    render(
-      <MemoryRouter>
-        <App />
-      </MemoryRouter>,
-    );
+    renderApp();
 
     expect(screen.getByRole('link', { name: 'Podcaster' })).toHaveAttribute('href', '/');
   });
 
   it('renders the home view with the mock podcast cards', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
-      </MemoryRouter>,
-    );
+    renderApp();
 
     expect(screen.getByRole('main', { name: 'Podcasts' })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(8);
