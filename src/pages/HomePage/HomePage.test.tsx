@@ -12,5 +12,11 @@ describe('HomePage', () => {
     );
 
     expect(screen.getByRole('main', { name: 'Podcasts' })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(8);
+    expect(screen.getByRole('link', { name: /The Joe Budden Podcast/i })).toHaveAttribute(
+      'href',
+      '/podcast/1535809341',
+    );
+    expect(screen.getByText('Author: The Joe Budden Network')).toBeInTheDocument();
   });
 });

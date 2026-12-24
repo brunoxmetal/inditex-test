@@ -102,6 +102,7 @@ Directrices:
 
 ## TypeScript y calidad
 
+- Cada componente con props declara sus tipos en `<Componente>.types.ts` junto al componente; los modelos de dominio viven en `domain/`.
 - Prohibido `any`; usa `unknown` y narrowing en las fronteras.
 - Respeta `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` y `verbatimModuleSyntax`.
 - Prefiere uniones de literales y `as const` frente a `enum`.
