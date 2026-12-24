@@ -1,23 +1,37 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
+import { PodcastCatalogProvider } from '@/features/podcasts/context/PodcastCatalogProvider';
+import type { Podcast } from '@/features/podcasts/domain/podcast';
 import { HomePage } from '@/pages/HomePage/HomePage';
+import { createPodcast } from '@/test/fixtures/podcasts';
 
-function renderHome() {
+const podcasts = [
+  createPodcast({
+    id: '1535809341',
+    title: 'The Joe Budden Podcast',
+    author: 'The Joe Budden Network',
+  }),
+  createPodcast({ id: '788236947', title: 'Song Exploder', author: 'Hrishikesh Hirway' }),
+];
+
+function renderHome(catalog: readonly Podcast[]) {
   return render(
     <MemoryRouter>
-      <HomePage />
+      <PodcastCatalogProvider podcasts={catalog}>
+        <HomePage />
+      </PodcastCatalogProvider>
     </MemoryRouter>,
   );
 }
 
 describe('HomePage', () => {
-  it('renders the mock podcast catalog in the main region', () => {
-    renderHome();
+  it('renders the podcast catalog from the provider in the main region', () => {
+    renderHome(podcasts);
 
     expect(screen.getByRole('main', { name: 'Podcasts' })).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(8);
-    expect(screen.getByText('8 podcasts')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByText('2 podcasts')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /The Joe Budden Podcast/i })).toHaveAttribute(
       'href',
       '/podcast/1535809341',
@@ -26,7 +40,7 @@ describe('HomePage', () => {
   });
 
   it('filters in place, updates the counter and shows an accessible empty state', () => {
-    renderHome();
+    renderHome(podcasts);
     const searchInput = screen.getByRole('searchbox', { name: 'Filter podcasts' });
 
     fireEvent.change(searchInput, { target: { value: 'exploder' } });

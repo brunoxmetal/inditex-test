@@ -1,11 +1,12 @@
 import { PodcastGrid } from '@/features/podcasts/components/PodcastGrid/PodcastGrid';
 import { SearchBar } from '@/features/podcasts/components/SearchBar/SearchBar';
 import { usePodcastFilter } from '@/features/podcasts/hooks/usePodcastFilter';
-import { mockPodcasts } from '@/features/podcasts/mocks/podcasts';
+import { usePodcasts } from '@/features/podcasts/context/PodcastCatalogContext';
 import styles from './HomePage.module.css';
 
 export function HomePage() {
-  const { query, setQuery, filteredPodcasts } = usePodcastFilter(mockPodcasts);
+  const podcasts = usePodcasts();
+  const { query, setQuery, filteredPodcasts } = usePodcastFilter(podcasts);
   const trimmedQuery = query.trim();
   const hasResults = filteredPodcasts.length > 0;
 
