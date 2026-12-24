@@ -1,0 +1,11 @@
+.main {
+  max-width: var(--content-max-width);
+  padding: var(--space-6);
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: var(--space-4);
+  }
+}

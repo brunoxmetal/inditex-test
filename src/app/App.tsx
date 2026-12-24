@@ -1,9 +1,6 @@
 import { Link, Route, Routes } from 'react-router-dom';
+import { HomePage } from '@/pages/HomePage/HomePage';
 import styles from './App.module.css';
-
-function HomeRoute() {
-  return <main className={styles.main} aria-label="Podcasts" />;
-}
 
 export function App() {
   return (
@@ -16,7 +13,7 @@ export function App() {
         </div>
       </header>
       <Routes>
-        <Route path="/" element={<HomeRoute />} />
+        <Route path="/" element={<HomePage />} />
       </Routes>
     </div>
   );
