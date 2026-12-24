@@ -23,10 +23,10 @@ describe('PodcastCard', () => {
       'href',
       '/podcast/123',
     );
-    expect(screen.getByRole('img', { name: 'Morning Mix cover' })).toHaveAttribute(
-      'src',
-      'https://example.com/morning-mix.jpg',
-    );
+    const image = screen.getByRole('img', { name: 'Morning Mix cover' });
+    expect(image).toHaveAttribute('src', 'https://example.com/morning-mix.jpg');
+    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(image).toHaveAttribute('decoding', 'async');
     expect(screen.getByText('Author: DJ Ana')).toBeInTheDocument();
   });
 });
