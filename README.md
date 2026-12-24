@@ -75,53 +75,86 @@ Las reglas de trabajo, arquitectura objetivo y criterios de aceptación para age
 
 Implementado en esta iteración:
 
-- Layout con cabecera y enlace `Podcaster` a `/`.
+- Data router con layout raíz, cabecera con enlace `Podcaster` a `/` y URLs limpias.
 - Vista principal `/` con grid responsive de podcasts (4 → 2 → 1 columnas).
+- Listado de los 100 podcasts musicales reales de Apple mediante loader y repositorio; el mock temporal de las primeras iteraciones se eliminó y no quedan datos hardcodeados en producción.
+- Filtro inmediato por título y autor, contador de resultados y estado vacío accesible.
+- Indicador de navegación en cliente en la esquina superior derecha basado en `useNavigation()` y respetuoso con `prefers-reduced-motion`.
+- Caché del listado durante 24 h en `localStorage` con clave versionada, validación del contenido, deduplicación de peticiones y fallback a caché caducada.
 - `PodcastCard` con portada circular que sobresale de la card, título en mayúsculas y `Author: ...`; la altura de cada card se adapta a su contenido.
 - Tokens CSS, CSS Modules y componentes propios desde cero, sin librerías de UI.
 - Convención de tipos: las props de cada componente viven en `<Componente>.types.ts` y los modelos de dominio en `domain/`.
-- Tests de card, grid, home y cabecera con Vitest + Testing Library.
+- Tests de HTTP, API, mappers, caché, repositorio, filtro, búsqueda, indicador de navegación, componentes y vistas con Vitest + Testing Library.
 
 Pendiente según el plan de hitos:
 
-- Filtro inmediato y contador sobre el mock.
-- Integración con Apple y caché de 24 h (eliminando el mock temporal).
-- Detalle de podcast, detalle de episodio, reproductor y documentación final.
+- Detalle de podcast (`/podcast/:podcastId`), detalle de episodio, reproductor nativo y documentación final.
 
 ### Arquitectura actual
 
 ```text
 src/
-  app/                              # shell, cabecera y rutas
+  app/
+    components/NavigationIndicator/ # indicador de navegación en cliente
+    context/                        # NavigationLoadingContext y provider
+    hooks/useNavigationLoading.ts   # acceso al estado de navegación
+    App.tsx                         # shell, cabecera y Outlet
+    routes.tsx / router.ts          # definición de rutas y data router
+    rootLoader.ts                   # carga del catálogo vía repositorio
   pages/HomePage/                   # composición de la vista principal
   features/podcasts/
+    api/applePodcastsApi.ts         # endpoint, mapeo DTO y cliente HTTP
+    application/podcastCache.ts     # caché del listado con TTL de 24 h
+    application/podcastRepository.ts # caché + API + deduplicación
     domain/podcast.ts               # modelo Podcast (TypeScript puro)
+    domain/filterPodcasts.ts        # filtrado puro por título y autor
     components/PodcastCard/         # componente + CSS Module + types + test
     components/PodcastGrid/         # grid responsive + types + test
-    mocks/podcasts.ts               # mock TEMPORAL de la UI
+    components/SearchBar/           # buscador + contador + types + test
+    hooks/usePodcastFilter.ts       # estado de búsqueda y resultado memoizado
+    context/PodcastCatalogContext.ts# contexto y hook usePodcasts
+    context/PodcastCatalogProvider.tsx
+  shared/lib/httpClient.ts          # fetch nativo, timeout, abort y fallback
+  shared/lib/storage.ts             # adaptador seguro de localStorage
+  shared/lib/normalizeText.ts       # normalización de texto para búsqueda
   styles/                           # tokens, reset y estilos globales
-  test/fixtures/                    # fixtures y factories reutilizables
+  test/fixtures/podcasts.ts         # fixtures, factories y helpers de tests
 ```
 
-- `domain/` no conoce React, DOM, router ni almacenamiento.
-- Los componentes presentacionales reciben props tipadas, no hacen `fetch` ni acceden a `localStorage`.
-- `pages/` compone componentes y, más adelante, hooks de datos/Context.
-- `shared/`, `api/` y `application/` se incorporarán con la integración de datos según el plan.
+- `domain/` no conoce React, DOM, router, `fetch` ni almacenamiento.
+- `api/` solo conoce HTTP, DTOs externos y su mapeo a dominio.
+- `application/` concentra repositorio, caché y reglas de datos.
+- Los componentes presentacionales reciben props tipadas y no hacen `fetch` ni acceden a `localStorage`.
+- `pages/` compone componentes y consume el contexto/hooks de datos.
+- Los loaders de React Router resuelven datos a través del repositorio.
 
-### Estrategia mock-first
+### Datos, API y caché
 
-Para validar el diseño antes de conectar servicios externos, `src/features/podcasts/mocks/podcasts.ts` contiene los **8 primeros podcasts reales** extraídos del feed de Apple, incluidas sus imágenes reales.
+- Listado: `https://itunes.apple.com/us/rss/toppodcasts/limit=100/genre=1310/json`.
+- Proxy fallback: `https://api.allorigins.win/raw?url={encodeURIComponent(url)}`.
+- `httpClient` usa `fetch` nativo con `AbortController`, timeout de 10 s, intento directo y fallback configurable a AllOrigins.
+- Los DTOs se validan con `unknown` y narrowing; `feed.entry` se normaliza de objeto a array, se elige la imagen de mayor tamaño y se mapea al modelo `Podcast`.
+- Clave de caché versionada `podcaster:podcasts:v1` con `schemaVersion`, `fetchedAt` ISO y TTL de 24 h.
+- Las entradas corruptas, con esquema inválido o con podcasts malformados se descartan y vuelven a solicitarse.
+- Las peticiones concurrentes se deduplican; si la red falla y existe caché caducada, se usa como fallback.
+- El acceso a `localStorage` está encapsulado en un adaptador seguro que degrada si lanza errores.
+- Los errores se registran únicamente en consola con mensaje y traza; la interfaz no muestra gestión visible de errores.
 
-- Es un mock **temporal** limitado a la UI.
-- Se eliminará en el commit de integración con la API real y la caché.
-- Los tests no dependen de red ni de este mock: usan fixtures de `src/test/fixtures/`.
-- La aplicación final no contendrá datos hardcodeados de podcasts ni mocks en producción.
+### Filtrado y navegación
+
+- `normalizeText` pasa a minúsculas, elimina diacríticos, recorta y colapsa espacios.
+- `filterPodcasts` busca por título o autor en cada pulsación, sin debounce.
+- `usePodcastFilter` memoiza el resultado y expone `query`, `setQuery` y `filteredPodcasts`.
+- `SearchBar` alinea el contador en badge azul y el input a la derecha, con etiqueta accesible y contador anunciado con `aria-live`.
+- El estado vacío se anuncia con `role="status"`.
+- `NavigationLoadingProvider` traduce el estado de `useNavigation()` a contexto; `NavigationIndicator` lo muestra como spinner accesible en la esquina superior derecha y desaparece al terminar la transición.
 
 ### UI, CSS y accesibilidad
 
 - CSS propio con CSS Modules y variables en `src/styles/tokens.css`.
-- Paleta, tipografía, espaciados, radios y sombras centralizados en tokens.
-- Grid de 4 columnas en escritorio, 2 en tablet y 1 en móvil.
+- Paleta, tipografía, espaciados, radios y sombras centralizados en tokens, incluida la sombra del input.
+- Grid de 4 columnas en escritorio, 2 en tablet y 1 en móvil; el buscador pasa a ancho completo en móvil.
+- Indicador de navegación con `role="status"` y animación desactivada bajo `prefers-reduced-motion`.
 - HTML semántico: `header`, `nav` implícito por enlaces, `main`, `ul`/`li`, `article`; enlaces reales para navegación e imágenes con `alt` descriptivo.
 - Foco visible heredado de `global.css` y sin gestión visible de errores.
 
@@ -129,7 +162,11 @@ Para validar el diseño antes de conectar servicios externos, `src/features/podc
 
 `npm test` ejecuta Vitest con Testing Library. Cobertura actual de este hito:
 
-- `PodcastCard`: enlace al detalle, imagen y autor.
-- `PodcastGrid`: lista, número de items y enlaces.
-- `HomePage`: renderizado del mock en la región principal.
-- `App`: cabecera y vista principal.
+- `httpClient`: petición directa, fallback, errores HTTP/red, abort y timeout.
+- `applePodcastsApi`: mapeo de entradas, imagen de mayor tamaño, `feed.entry` objeto, entradas malformadas, payload inválido y fallback AllOrigins.
+- `storage`: lectura/escritura/borrado y degradación cuando `localStorage` lanza errores.
+- `podcastCache`: estructura versionada, `fetchedAt`, TTL (23 h 59 min 59 s vs 24 h) y descarte de JSON/esquema/podcasts inválidos.
+- `podcastRepository`: caché fresca sin red, miss + guardado, refresco de caché caducada, fallback ante fallo de red, deduplicación concurrente y propagación sin caché.
+- `normalizeText`, `filterPodcasts`, `usePodcastFilter`, `SearchBar` y `HomePage`: filtrado, contador y estado vacío.
+- `NavigationIndicator`: visible durante una navegación con loader diferido y oculto al completarse.
+- `PodcastCard`, `PodcastGrid` y `App`: enlaces, imágenes, autores, grid, data router y vista principal.
