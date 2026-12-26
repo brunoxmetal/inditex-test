@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
+import { podcastDetailPath } from '@/shared/lib/routes';
 import type { PodcastCardProps } from './PodcastCard.types';
 import styles from './PodcastCard.module.css';
 
 export function PodcastCard({ podcast }: PodcastCardProps) {
   return (
     <article className={styles.card}>
-      <Link className={styles.link} to={`/podcast/${podcast.id}`}>
+      <Link className={styles.link} to={podcastDetailPath(podcast.id)}>
         <img
           className={styles.image}
           src={podcast.imageUrl}

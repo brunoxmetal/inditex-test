@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { formatDate } from '@/shared/lib/formatDate';
 import { formatDuration } from '@/shared/lib/formatDuration';
+import { episodeDetailPath } from '@/shared/lib/routes';
 import type { EpisodeListProps } from './EpisodeList.types';
 import styles from './EpisodeList.module.css';
 
@@ -19,10 +20,7 @@ export function EpisodeList({ podcastId, episodes }: EpisodeListProps) {
           {episodes.map((episode) => (
             <tr key={episode.id}>
               <th scope="row" className={styles.titleCell}>
-                <Link
-                  className={styles.titleLink}
-                  to={`/podcast/${podcastId}/episode/${episode.id}`}
-                >
+                <Link className={styles.titleLink} to={episodeDetailPath(podcastId, episode.id)}>
                   {episode.title}
                 </Link>
               </th>

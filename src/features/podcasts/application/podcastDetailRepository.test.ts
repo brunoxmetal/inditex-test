@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   readPodcastDetailCache,
   writePodcastDetailCache,
-} from '@/features/podcasts/application/podcastDetailCache';
+} from '@/features/podcasts/application/podcastCache';
 import { CACHE_TTL_MS } from '@/features/podcasts/application/ttlCache';
 import { podcastRepository } from '@/features/podcasts/application/podcastRepository';
 import {

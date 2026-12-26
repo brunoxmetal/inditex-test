@@ -1,6 +1,6 @@
 import { EpisodeList } from '@/features/podcasts/components/EpisodeList/EpisodeList';
 import { PodcastSidebar } from '@/features/podcasts/components/PodcastSidebar/PodcastSidebar';
-import { usePodcastDetail } from '@/features/podcasts/hooks/usePodcastDetail';
+import { usePodcastDetail } from '@/features/podcasts/hooks/usePodcastRouteData';
 import { PageLayout } from '@/shared/components/PageLayout/PageLayout';
 import styles from './PodcastDetailPage.module.css';
 

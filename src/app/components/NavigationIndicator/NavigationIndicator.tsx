@@ -1,10 +1,10 @@
-import { useNavigationLoading } from '@/app/hooks/useNavigationLoading';
+import { useNavigation } from 'react-router-dom';
 import styles from './NavigationIndicator.module.css';
 
 export function NavigationIndicator() {
-  const isLoading = useNavigationLoading();
+  const navigation = useNavigation();
 
-  if (!isLoading) {
+  if (navigation.state === 'idle') {
     return null;
   }
 

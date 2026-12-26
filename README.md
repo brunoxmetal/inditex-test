@@ -48,7 +48,7 @@ Recorrido sugerido:
 
 `npm run verify` encadena toda la puerta de calidad y es lo que ejecuta GitHub Actions en cada push a `main` y en cada pull request.
 
-`npm run test:coverage` exige umbrales del **90 %** en líneas, funciones, ramas y sentencias. Estado actual: 32 archivos, 91 tests, 99,65 % sentencias, 96,39 % ramas, 100 % funciones y 99,63 % líneas. Los tests mockean `fetch` y `localStorage`; no dependen de la red.
+`npm run test:coverage` exige umbrales del **90 %** en líneas, funciones, ramas y sentencias. Estado actual: 29 archivos, 90 tests, 99,64 % sentencias, 96,35 % ramas, 100 % funciones y 99,62 % líneas. Los tests mockean `fetch` y `localStorage`; no dependen de la red.
 
 ## Funcionalidad y decisiones clave
 
@@ -65,14 +65,14 @@ Organización por features y capas con dependencias unidireccionales:
 
 ```text
 src/
-  app/                 # shell, router, loaders, contexto e indicador de navegación
+  app/                 # shell, router, root loader e indicador de navegación
   pages/               # HomePage, PodcastDetailPage, EpisodePage
   features/podcasts/
     api/               # endpoints, DTOs y mapeo a dominio
     application/       # repositorio, caché, TTL y loaders
-    context/           # catálogo de podcasts
+    context/           # catálogo de podcasts (Context API)
     domain/            # modelos y filtrado puro
-    hooks/             # usePodcastFilter, usePodcastDetail, useEpisode
+    hooks/             # usePodcastFilter y lectores tipados de loaders
     components/        # cards, grid, search, sidebar, episodios, HTML y audio
   shared/
     components/        # PageLayout
