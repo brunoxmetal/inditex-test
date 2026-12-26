@@ -8,6 +8,7 @@
 
 .title {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-lg);
   font-weight: 700;
   line-height: 1.3;

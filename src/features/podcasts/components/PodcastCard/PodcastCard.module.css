@@ -31,6 +31,7 @@
 
 .title {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-xs);
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -40,6 +41,7 @@
 
 .author {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
