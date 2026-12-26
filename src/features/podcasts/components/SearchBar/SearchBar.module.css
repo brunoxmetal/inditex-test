@@ -15,7 +15,7 @@
   font-size: var(--font-size-base);
   font-weight: 700;
   line-height: 1.5;
-  color: #ffffff;
+  color: var(--color-on-primary);
   background-color: var(--color-primary);
   border-radius: 5px;
 }

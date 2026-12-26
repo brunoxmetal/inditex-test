@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { PodcastCard } from '@/features/podcasts/components/PodcastCard/PodcastCard';
 import { createPodcast } from '@/test/fixtures/podcasts';
+import { renderWithRouter } from '@/test/render';
 
 describe('PodcastCard', () => {
   it('links to the podcast detail and shows image, title and author', () => {
@@ -13,11 +13,7 @@ describe('PodcastCard', () => {
       imageUrl: 'https://example.com/morning-mix.jpg',
     });
 
-    render(
-      <MemoryRouter>
-        <PodcastCard podcast={podcast} />
-      </MemoryRouter>,
-    );
+    renderWithRouter(<PodcastCard podcast={podcast} />);
 
     expect(screen.getByRole('link', { name: /Morning Mix/i })).toHaveAttribute(
       'href',

@@ -1,35 +1,26 @@
 const STORAGE_ERROR_MESSAGE = 'Failed to access localStorage';
 
-function getLocalStorage(): Storage | null {
+function accessStorage<T>(action: (localStorage: Storage) => T): T | undefined {
   try {
-    return window.localStorage;
+    return action(window.localStorage);
   } catch (error) {
     console.error(STORAGE_ERROR_MESSAGE, error);
-    return null;
+    return undefined;
   }
 }
 
 export const storage = {
   getItem(key: string): string | null {
-    try {
-      return getLocalStorage()?.getItem(key) ?? null;
-    } catch (error) {
-      console.error(STORAGE_ERROR_MESSAGE, error);
-      return null;
-    }
+    return accessStorage((localStorage) => localStorage.getItem(key)) ?? null;
   },
   setItem(key: string, value: string): void {
-    try {
-      getLocalStorage()?.setItem(key, value);
-    } catch (error) {
-      console.error(STORAGE_ERROR_MESSAGE, error);
-    }
+    accessStorage((localStorage) => {
+      localStorage.setItem(key, value);
+    });
   },
   removeItem(key: string): void {
-    try {
-      getLocalStorage()?.removeItem(key);
-    } catch (error) {
-      console.error(STORAGE_ERROR_MESSAGE, error);
-    }
+    accessStorage((localStorage) => {
+      localStorage.removeItem(key);
+    });
   },
 };

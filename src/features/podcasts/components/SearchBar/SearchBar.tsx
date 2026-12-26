@@ -1,12 +1,7 @@
-import type { ChangeEvent } from 'react';
 import type { SearchBarProps } from './SearchBar.types';
 import styles from './SearchBar.module.css';
 
 export function SearchBar({ value, onChange, resultCount }: SearchBarProps) {
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    onChange(event.target.value);
-  };
-
   const countLabel = resultCount === 1 ? '1 podcast' : `${String(resultCount)} podcasts`;
 
   return (
@@ -19,7 +14,9 @@ export function SearchBar({ value, onChange, resultCount }: SearchBarProps) {
         className={styles.input}
         type="search"
         value={value}
-        onChange={handleChange}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
         placeholder="Filter podcasts..."
         aria-label="Filter podcasts"
       />
