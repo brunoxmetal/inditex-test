@@ -6,12 +6,18 @@ import {
   writePodcastDetailCache,
 } from '@/features/podcasts/application/podcastDetailCache';
 import type { CachedValue } from '@/features/podcasts/application/ttlCache';
+import type { EpisodeDetail } from '@/features/podcasts/domain/episodeDetail';
 import type { Podcast } from '@/features/podcasts/domain/podcast';
 import type { PodcastDetail } from '@/features/podcasts/domain/podcastDetail';
 
 export interface PodcastRepository {
   getTopPodcasts(options?: PodcastRequestOptions): Promise<readonly Podcast[]>;
   getPodcastDetail(podcastId: string, options?: PodcastRequestOptions): Promise<PodcastDetail>;
+  getEpisode(
+    podcastId: string,
+    episodeId: string,
+    options?: PodcastRequestOptions,
+  ): Promise<EpisodeDetail | null>;
 }
 
 const inflightTopPodcasts = new Map<string, Promise<readonly Podcast[]>>();
@@ -76,7 +82,24 @@ function loadPodcastDetail(
   );
 }
 
+function toPodcast(detail: PodcastDetail): Podcast {
+  const { id, title, author, imageUrl, summary } = detail;
+  return { id, title, author, imageUrl, summary };
+}
+
+async function loadEpisode(
+  podcastId: string,
+  episodeId: string,
+  options: PodcastRequestOptions = {},
+): Promise<EpisodeDetail | null> {
+  const detail = await loadPodcastDetail(podcastId, options);
+  const episode = detail.episodes.find((item) => item.id === episodeId);
+
+  return episode ? { podcast: toPodcast(detail), episode } : null;
+}
+
 export const podcastRepository: PodcastRepository = {
   getTopPodcasts: loadTopPodcasts,
   getPodcastDetail: loadPodcastDetail,
+  getEpisode: loadEpisode,
 };

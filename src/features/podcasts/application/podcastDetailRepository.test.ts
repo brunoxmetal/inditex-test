@@ -124,3 +124,51 @@ describe('podcastRepository.getPodcastDetail', () => {
     await expect(podcastRepository.getPodcastDetail(PODCAST_ID)).rejects.toThrow('lookup failed');
   });
 });
+
+describe('podcastRepository.getEpisode', () => {
+  it('resolves an episode and its podcast from a fresh cached detail', async () => {
+    const cachedDetail = createPodcastDetail({
+      id: PODCAST_ID,
+      summary: 'Cached summary',
+      episodes: [
+        createEpisode({ id: '1001', title: 'Episode One' }),
+        createEpisode({ id: '1002', title: 'Episode Two' }),
+      ],
+    });
+    writePodcastDetailCache(cachedDetail);
+    const fetchMock = stubFetch(() => Promise.reject(new Error('should not be called')));
+
+    await expect(podcastRepository.getEpisode(PODCAST_ID, '1002')).resolves.toEqual({
+      podcast: {
+        id: PODCAST_ID,
+        title: 'Podcast One',
+        author: 'Author One',
+        imageUrl: 'https://example.com/podcast-one.jpg',
+        summary: 'Cached summary',
+      },
+      episode: cachedDetail.episodes[1],
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('returns null when the episode does not exist in the cached detail', async () => {
+    writePodcastDetailCache(createPodcastDetail({ id: PODCAST_ID }));
+    const fetchMock = stubFetch(() => Promise.reject(new Error('should not be called')));
+
+    await expect(podcastRepository.getEpisode(PODCAST_ID, 'missing')).resolves.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('loads the detail on a cache miss and reuses it for subsequent lookups', async () => {
+    const fetchMock = stubDetailFetch({ lookup, feed });
+
+    const data = await podcastRepository.getEpisode(PODCAST_ID, '1001');
+
+    expect(data?.podcast.summary).toBe('Summary from the RSS catalog');
+    expect(data?.episode.title).toBe('Episode One');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    await expect(podcastRepository.getEpisode(PODCAST_ID, '1001')).resolves.toEqual(data);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
