@@ -1,10 +1,11 @@
 import { fetchPodcastDetail, fetchTopPodcasts } from '@/features/podcasts/api/applePodcastsApi';
 import type { PodcastRequestOptions } from '@/features/podcasts/api/applePodcastsApi';
-import { readPodcastCache, writePodcastCache } from '@/features/podcasts/application/podcastCache';
 import {
+  readPodcastCache,
   readPodcastDetailCache,
+  writePodcastCache,
   writePodcastDetailCache,
-} from '@/features/podcasts/application/podcastDetailCache';
+} from '@/features/podcasts/application/podcastCache';
 import type { CachedValue } from '@/features/podcasts/application/ttlCache';
 import type { EpisodeDetail } from '@/features/podcasts/domain/episodeDetail';
 import type { Podcast } from '@/features/podcasts/domain/podcast';

@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
+import { podcastDetailPath } from '@/shared/lib/routes';
 import type { PodcastSidebarProps } from './PodcastSidebar.types';
 import styles from './PodcastSidebar.module.css';
 
 export function PodcastSidebar({ podcast, headingLevel = 'h1' }: PodcastSidebarProps) {
-  const podcastHref = `/podcast/${podcast.id}`;
+  const podcastHref = podcastDetailPath(podcast.id);
   const Heading = headingLevel;
 
   return (

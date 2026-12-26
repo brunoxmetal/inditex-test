@@ -7,7 +7,7 @@ export function usePodcasts(): readonly Podcast[] {
   const podcasts = useContext(PodcastCatalogContext);
 
   if (!podcasts) {
-    throw new Error('usePodcasts must be used within a PodcastCatalogProvider');
+    throw new Error('usePodcasts must be used within a PodcastCatalogContext provider');
   }
 
   return podcasts;

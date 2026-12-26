@@ -1,7 +1,7 @@
 import { AudioPlayer } from '@/features/podcasts/components/AudioPlayer/AudioPlayer';
 import { HtmlDescription } from '@/features/podcasts/components/HtmlDescription/HtmlDescription';
 import { PodcastSidebar } from '@/features/podcasts/components/PodcastSidebar/PodcastSidebar';
-import { useEpisode } from '@/features/podcasts/hooks/useEpisode';
+import { useEpisode } from '@/features/podcasts/hooks/usePodcastRouteData';
 import { PageLayout } from '@/shared/components/PageLayout/PageLayout';
 import styles from './EpisodePage.module.css';
 

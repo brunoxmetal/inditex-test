@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { PodcastCatalogProvider } from '@/features/podcasts/context/PodcastCatalogProvider';
+import { PodcastCatalogContext } from '@/features/podcasts/context/PodcastCatalogContext';
 import type { Podcast } from '@/features/podcasts/domain/podcast';
 import { HomePage } from '@/pages/HomePage/HomePage';
 import { createPodcast } from '@/test/fixtures/podcasts';
@@ -17,9 +17,9 @@ const podcasts = [
 
 function renderHome(catalog: readonly Podcast[]) {
   return renderWithRouter(
-    <PodcastCatalogProvider podcasts={catalog}>
+    <PodcastCatalogContext.Provider value={catalog}>
       <HomePage />
-    </PodcastCatalogProvider>,
+    </PodcastCatalogContext.Provider>,
   );
 }
 

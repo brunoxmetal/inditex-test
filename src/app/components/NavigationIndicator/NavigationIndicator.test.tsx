@@ -3,16 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { Link, Outlet } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { NavigationIndicator } from '@/app/components/NavigationIndicator/NavigationIndicator';
-import { NavigationLoadingProvider } from '@/app/context/NavigationLoadingProvider';
 import { renderWithDataRouter } from '@/test/render';
 
 function TestLayout() {
   return (
-    <NavigationLoadingProvider>
+    <>
       <Link to="/slow">Open slow page</Link>
       <NavigationIndicator />
       <Outlet />
-    </NavigationLoadingProvider>
+    </>
   );
 }
 
