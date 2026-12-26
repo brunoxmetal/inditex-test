@@ -1,17 +1,22 @@
 .sidebar {
   align-self: start;
-  padding: var(--space-5);
-  text-align: center;
+  padding: var(--space-3) var(--space-4) var(--space-4);
   background-color: var(--color-surface);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-card);
 }
 
+.cover {
+  display: flex;
+  justify-content: center;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
 .imageLink {
   display: block;
-  width: 100%;
-  max-width: 220px;
-  margin: 0 auto var(--space-4);
+  width: 150px;
+  max-width: 100%;
 }
 
 .image {
@@ -22,43 +27,58 @@
   border-radius: var(--radius-sm);
 }
 
-.title {
-  margin: 0 0 var(--space-2);
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+.info {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
-.titleLink,
-.author {
+.title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+.titleLink {
   color: inherit;
   text-decoration: none;
 }
 
 .titleLink:hover,
-.author:hover {
+.authorLink:hover {
   color: var(--color-primary);
   text-decoration: underline;
 }
 
 .author {
-  display: block;
-  margin-bottom: var(--space-4);
+  margin: 0;
   font-size: var(--font-size-sm);
   font-style: italic;
-  color: var(--color-text-muted);
+  color: var(--color-text);
+}
+
+.authorLink {
+  color: inherit;
+  text-decoration: none;
 }
 
 .description {
+  padding-top: var(--space-4);
+}
+
+.descriptionLabel {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.descriptionText {
   margin: 0;
   overflow-wrap: anywhere;
   font-size: var(--font-size-sm);
   font-style: italic;
-  text-align: left;
-}
-
-.descriptionLabel {
-  font-weight: 600;
-  font-style: normal;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
 }

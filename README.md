@@ -171,7 +171,7 @@ src/
 ### Detalle de podcast y sidebar reutilizable
 
 - Ruta `/podcast/:podcastId` con `podcastDetailLoader`, que resuelve el detalle a través del repositorio y devuelve `null` si falla, registrando el error solo en consola.
-- `PodcastSidebar` muestra imagen cuadrada, título, autor y `Description:` dentro de una tarjeta; imagen, título y autor enlazan a `/podcast/:podcastId` para poder reutilizar la sidebar desde la futura vista de episodio. Acepta `headingLevel` (`h1` en el detalle, `h2` en el episodio).
+- `PodcastSidebar` muestra imagen cuadrada, título, autor con prefijo `by` y `Description:` en secciones separadas dentro de una tarjeta; imagen, título y autor enlazan a `/podcast/:podcastId` para poder reutilizar la sidebar desde la futura vista de episodio. Acepta `headingLevel` (`h1` en el detalle, `h2` en el episodio).
 - `EpisodeList` renderiza una tabla semántica con columnas `Title`, `Date` y `Duration`; cada título enlaza a `/podcast/:podcastId/episode/:episodeId`.
 - `formatDate` usa `Intl.DateTimeFormat('es-ES', { timeZone: 'UTC' })` para mostrar `D/M/YYYY` de forma determinista; `formatDuration` formatea `mm:ss` o `h:mm:ss` y tolera duraciones ausentes o inválidas.
 - `PodcastDetailPage` compone la sidebar y el panel `Episodes: N`; el layout pasa de dos columnas a una en móvil y la tabla evita overflow horizontal.

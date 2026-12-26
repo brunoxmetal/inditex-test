@@ -2,8 +2,11 @@
   --color-bg: #ffffff;
   --color-surface: #ffffff;
   --color-text: #1f2933;
+  --color-text-secondary: #4d4d4d;
   --color-text-muted: #5f6b73;
+  --color-link-muted: #5b7d92;
   --color-border: #e5e7eb;
+  --color-surface-striped: #f9f9f9;
   --color-primary: #2f6e91;
   --color-on-primary: #ffffff;
   --color-focus: #1d4ed8;
