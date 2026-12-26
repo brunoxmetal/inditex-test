@@ -4,11 +4,12 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const isProduction = process.env.NODE_ENV === 'production';
 const styleLoader = isProduction ? MiniCssExtractPlugin.loader : 'style-loader';
+const resolvePath = (relativePath) => path.resolve(__dirname, relativePath);
 
 module.exports = {
-  entry: path.resolve(__dirname, 'src/main.tsx'),
+  entry: resolvePath('src/main.tsx'),
   output: {
-    path: path.resolve(__dirname, 'dist'),
+    path: resolvePath('dist'),
     publicPath: '/',
     filename: isProduction ? 'assets/js/[name].[contenthash:8].js' : 'assets/js/[name].js',
     chunkFilename: isProduction
@@ -20,7 +21,7 @@ module.exports = {
   resolve: {
     extensions: ['.tsx', '.ts', '.js'],
     alias: {
-      '@': path.resolve(__dirname, 'src'),
+      '@': resolvePath('src'),
     },
   },
   module: {
@@ -80,8 +81,8 @@ module.exports = {
   },
   plugins: [
     new HtmlWebpackPlugin({
-      template: path.resolve(__dirname, 'public/index.html'),
-      favicon: path.resolve(__dirname, 'public/favicon.svg'),
+      template: resolvePath('public/index.html'),
+      favicon: resolvePath('public/favicon.svg'),
       minify: isProduction,
     }),
   ],

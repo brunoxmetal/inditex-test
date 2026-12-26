@@ -1,10 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { PodcastCatalogProvider } from '@/features/podcasts/context/PodcastCatalogProvider';
 import type { Podcast } from '@/features/podcasts/domain/podcast';
 import { HomePage } from '@/pages/HomePage/HomePage';
 import { createPodcast } from '@/test/fixtures/podcasts';
+import { renderWithRouter } from '@/test/render';
 
 const podcasts = [
   createPodcast({
@@ -16,12 +16,10 @@ const podcasts = [
 ];
 
 function renderHome(catalog: readonly Podcast[]) {
-  return render(
-    <MemoryRouter>
-      <PodcastCatalogProvider podcasts={catalog}>
-        <HomePage />
-      </PodcastCatalogProvider>
-    </MemoryRouter>,
+  return renderWithRouter(
+    <PodcastCatalogProvider podcasts={catalog}>
+      <HomePage />
+    </PodcastCatalogProvider>,
   );
 }
 

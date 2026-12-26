@@ -28,6 +28,11 @@ function sendFile(response, filePath, status = 200) {
   createReadStream(filePath).pipe(response);
 }
 
+function sendText(response, status, body) {
+  response.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8' });
+  response.end(body);
+}
+
 const server = createServer((request, response) => {
   const requestUrl = new URL(request.url ?? '/', `http://${request.headers.host ?? 'localhost'}`);
   let pathname;
@@ -35,8 +40,7 @@ const server = createServer((request, response) => {
   try {
     pathname = decodeURIComponent(requestUrl.pathname);
   } catch {
-    response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
-    response.end('Bad request');
+    sendText(response, 400, 'Bad request');
     return;
   }
 
@@ -44,8 +48,7 @@ const server = createServer((request, response) => {
   const isInsideDist = candidate === distDir || candidate.startsWith(`${distDir}${sep}`);
 
   if (!isInsideDist) {
-    response.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-    response.end('Forbidden');
+    sendText(response, 403, 'Forbidden');
     return;
   }
 
@@ -53,8 +56,7 @@ const server = createServer((request, response) => {
 
   if (!existsSync(filePath) || statSync(filePath).isDirectory()) {
     if (extname(pathname)) {
-      response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      response.end('Not found');
+      sendText(response, 404, 'Not found');
       return;
     }
 

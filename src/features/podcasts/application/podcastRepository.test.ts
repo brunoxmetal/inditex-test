@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  PODCAST_CACHE_TTL_MS,
-  readPodcastCache,
-  writePodcastCache,
-} from '@/features/podcasts/application/podcastCache';
+import { readPodcastCache, writePodcastCache } from '@/features/podcasts/application/podcastCache';
+import { CACHE_TTL_MS } from '@/features/podcasts/application/ttlCache';
 import { podcastRepository } from '@/features/podcasts/application/podcastRepository';
 import {
   createApplePodcastEntry,
@@ -35,14 +32,14 @@ describe('podcastRepository', () => {
     const first = await podcastRepository.getTopPodcasts();
 
     expect(first[0]?.title).toBe('From Apple');
-    expect(readPodcastCache()?.podcasts).toEqual(first);
+    expect(readPodcastCache()?.value).toEqual(first);
 
     await expect(podcastRepository.getTopPodcasts()).resolves.toEqual(first);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('refreshes stale cache and falls back to it when the network fails', async () => {
-    writePodcastCache([cachedPodcast], Date.now() - PODCAST_CACHE_TTL_MS);
+    writePodcastCache([cachedPodcast], Date.now() - CACHE_TTL_MS);
     stubFetch(() => Promise.reject(new Error('offline')));
 
     await expect(podcastRepository.getTopPodcasts()).resolves.toEqual([cachedPodcast]);

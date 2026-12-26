@@ -1,40 +1,82 @@
-import { fetchTopPodcasts } from '@/features/podcasts/api/applePodcastsApi';
-import type { TopPodcastsRequestOptions } from '@/features/podcasts/api/applePodcastsApi';
+import { fetchPodcastDetail, fetchTopPodcasts } from '@/features/podcasts/api/applePodcastsApi';
+import type { PodcastRequestOptions } from '@/features/podcasts/api/applePodcastsApi';
 import { readPodcastCache, writePodcastCache } from '@/features/podcasts/application/podcastCache';
+import {
+  readPodcastDetailCache,
+  writePodcastDetailCache,
+} from '@/features/podcasts/application/podcastDetailCache';
+import type { CachedValue } from '@/features/podcasts/application/ttlCache';
 import type { Podcast } from '@/features/podcasts/domain/podcast';
+import type { PodcastDetail } from '@/features/podcasts/domain/podcastDetail';
 
 export interface PodcastRepository {
-  getTopPodcasts(options?: TopPodcastsRequestOptions): Promise<readonly Podcast[]>;
+  getTopPodcasts(options?: PodcastRequestOptions): Promise<readonly Podcast[]>;
+  getPodcastDetail(podcastId: string, options?: PodcastRequestOptions): Promise<PodcastDetail>;
 }
 
-let inflightRequest: Promise<readonly Podcast[]> | null = null;
+const inflightTopPodcasts = new Map<string, Promise<readonly Podcast[]>>();
+const inflightPodcastDetails = new Map<string, Promise<PodcastDetail>>();
 
-function requestTopPodcasts(options: TopPodcastsRequestOptions): Promise<readonly Podcast[]> {
-  inflightRequest ??= fetchTopPodcasts(options).finally(() => {
-    inflightRequest = null;
-  });
+function dedupeRequests<K, T>(
+  inflight: Map<K, Promise<T>>,
+  key: K,
+  request: () => Promise<T>,
+): Promise<T> {
+  const existing = inflight.get(key);
+  if (existing) return existing;
 
-  return inflightRequest;
+  const pending = request().finally(() => inflight.delete(key));
+  inflight.set(key, pending);
+  return pending;
+}
+
+async function loadWithCache<T>(
+  cached: CachedValue<T> | null,
+  load: () => Promise<T>,
+  save: (value: T) => void,
+): Promise<T> {
+  if (cached?.isFresh) return cached.value;
+
+  try {
+    const value = await load();
+    save(value);
+    return value;
+  } catch (error) {
+    if (cached) return cached.value;
+    throw error;
+  }
+}
+
+function loadTopPodcasts(options: PodcastRequestOptions = {}): Promise<readonly Podcast[]> {
+  return loadWithCache(
+    readPodcastCache(),
+    () => dedupeRequests(inflightTopPodcasts, 'top', () => fetchTopPodcasts(options)),
+    writePodcastCache,
+  );
+}
+
+function loadPodcastDetail(
+  podcastId: string,
+  options: PodcastRequestOptions = {},
+): Promise<PodcastDetail> {
+  return loadWithCache(
+    readPodcastDetailCache(podcastId),
+    async () => {
+      const [detail, catalog] = await Promise.all([
+        dedupeRequests(inflightPodcastDetails, podcastId, () =>
+          fetchPodcastDetail(podcastId, options),
+        ),
+        // Detail remains usable when the RSS catalog is unavailable.
+        loadTopPodcasts(options).catch((): readonly Podcast[] => []),
+      ]);
+      const summary = catalog.find((podcast) => podcast.id === podcastId)?.summary ?? '';
+      return { ...detail, summary };
+    },
+    writePodcastDetailCache,
+  );
 }
 
 export const podcastRepository: PodcastRepository = {
-  async getTopPodcasts(options = {}) {
-    const cached = readPodcastCache();
-
-    if (cached?.isFresh) {
-      return cached.podcasts;
-    }
-
-    try {
-      const podcasts = await requestTopPodcasts(options);
-      writePodcastCache(podcasts);
-      return podcasts;
-    } catch (error) {
-      if (cached) {
-        return cached.podcasts;
-      }
-
-      throw error;
-    }
-  },
+  getTopPodcasts: loadTopPodcasts,
+  getPodcastDetail: loadPodcastDetail,
 };
