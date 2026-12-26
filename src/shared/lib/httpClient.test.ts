@@ -57,6 +57,27 @@ describe('fetchJson', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('aborts an in-flight request when the external signal aborts', async () => {
+    const controller = new AbortController();
+    const fetchMock = stubFetch(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        }),
+    );
+
+    const request = fetchJson('https://direct.example/feed', {
+      signal: controller.signal,
+      fallbackUrl: 'https://fallback.example/feed',
+    });
+    controller.abort();
+
+    await expect(request).rejects.toThrow('Aborted');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('aborts the request when the timeout expires', async () => {
     vi.useFakeTimers();
 

@@ -64,6 +64,31 @@ describe('fetchTopPodcasts', () => {
     await expect(fetchTopPodcasts()).rejects.toThrow('Invalid Apple Podcasts feed payload');
   });
 
+  it('skips image candidates without a valid URL', async () => {
+    stubJsonFetch(
+      createAppleTopPodcastsFeed([
+        {
+          id: { attributes: { 'im:id': '42' } },
+          'im:name': { label: 'Fallback image' },
+          'im:image': [
+            { label: '', attributes: { height: '170' } },
+            { label: 'https://example.com/cover.jpg', attributes: { height: '60' } },
+          ],
+        },
+      ]),
+    );
+
+    await expect(fetchTopPodcasts()).resolves.toEqual([
+      {
+        id: '42',
+        title: 'Fallback image',
+        author: '',
+        summary: '',
+        imageUrl: 'https://example.com/cover.jpg',
+      },
+    ]);
+  });
+
   it('uses AllOrigins when the direct Apple request fails', async () => {
     const fetchMock = stubFetch((url) =>
       url === TOP_PODCASTS_URL
@@ -185,10 +210,30 @@ describe('fetchPodcastDetail', () => {
       'Invalid Apple Podcasts lookup payload',
     );
 
+    stubJsonFetch({ results: [{ wrapperType: 'track', kind: 'podcast' }] });
+    await expect(fetchPodcastDetail('1535809341')).rejects.toThrow(
+      'Invalid Apple Podcasts lookup payload',
+    );
+
     stubJsonFetch({});
     await expect(fetchPodcastDetail('1535809341')).rejects.toThrow(
       'Invalid Apple Podcasts lookup payload',
     );
+  });
+
+  it('falls back to the first non-episode result as the podcast', async () => {
+    stubJsonFetch({
+      results: [
+        { wrapperType: 'podcastEpisode', trackId: 1, trackName: 'Episode' },
+        { collectionId: '42', trackName: 'Fallback podcast' },
+      ],
+    });
+
+    await expect(fetchPodcastDetail('42')).resolves.toMatchObject({
+      id: '42',
+      title: 'Fallback podcast',
+      episodes: [expect.objectContaining({ id: '1', title: 'Episode' })],
+    });
   });
 
   it('uses AllOrigins when the direct lookup request fails', async () => {
