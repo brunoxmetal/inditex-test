@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { Episode } from '@/features/podcasts/domain/episode';
+import type { EpisodeDetail } from '@/features/podcasts/domain/episodeDetail';
 import type { Podcast } from '@/features/podcasts/domain/podcast';
 import type { PodcastDetail } from '@/features/podcasts/domain/podcastDetail';
 
@@ -30,6 +31,14 @@ export function createPodcastDetail(overrides: Partial<PodcastDetail> = {}): Pod
   return {
     ...createPodcast(),
     episodes: [createEpisode()],
+    ...overrides,
+  };
+}
+
+export function createEpisodeDetail(overrides: Partial<EpisodeDetail> = {}): EpisodeDetail {
+  return {
+    podcast: createPodcast(),
+    episode: createEpisode(),
     ...overrides,
   };
 }

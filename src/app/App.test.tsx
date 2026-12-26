@@ -49,7 +49,7 @@ describe('App', () => {
     expect(errorSpy).toHaveBeenCalledWith('Failed to load podcast catalog', expect.any(Error));
   });
 
-  it('navigates from a home card to the podcast detail view', async () => {
+  it('navigates from a home card to the podcast detail and episode views', async () => {
     const user = userEvent.setup();
     const feed = createAppleTopPodcastsFeed([
       createApplePodcastEntry({
@@ -75,9 +75,16 @@ describe('App', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('RSS summary')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Episodes: 1' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Episode One' })).toHaveAttribute(
-      'href',
-      '/podcast/1535809341/episode/1001',
+    const episodeLink = screen.getByRole('link', { name: 'Episode One' });
+    expect(episodeLink).toHaveAttribute('href', '/podcast/1535809341/episode/1001');
+
+    await user.click(episodeLink);
+
+    expect(await screen.findByRole('main', { name: 'Episode detail' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Episode One' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Play Episode One')).toHaveAttribute(
+      'src',
+      'https://example.com/episodes/one.mp3',
     );
   });
 });

@@ -1,0 +1,20 @@
+.description {
+  margin: var(--space-4) 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-sm);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.description p {
+  margin: 0 0 var(--space-3);
+}
+
+.description p:last-child {
+  margin-bottom: 0;
+}
+
+.description a {
+  color: var(--color-link-muted);
+}
