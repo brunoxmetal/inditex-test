@@ -3,6 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { routes } from '@/app/routes';
 import {
+  getPodcastDetailCacheKey,
+  PODCAST_CACHE_KEY,
+} from '@/features/podcasts/application/podcastCache';
+import {
   createAppleLookupEpisode,
   createAppleLookupPodcast,
   createApplePodcastEntry,
@@ -16,8 +20,7 @@ import { renderWithDataRouter } from '@/test/render';
 
 const PODCAST_ID = '1535809341';
 const EPISODE_ID = '1001';
-const PODCAST_CACHE_KEY = 'podcaster:podcasts:v1';
-const DETAIL_CACHE_KEY = `podcaster:v1:podcast:${PODCAST_ID}`;
+const DETAIL_CACHE_KEY = getPodcastDetailCacheKey(PODCAST_ID);
 const feed = createAppleTopPodcastsFeed([
   createApplePodcastEntry({
     id: PODCAST_ID,
