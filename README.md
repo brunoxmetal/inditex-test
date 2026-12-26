@@ -6,8 +6,14 @@ SPA para explorar los 100 podcasts musicales más populares de Apple, consultar 
 
 ```bash
 npm ci
-npm run dev      # http://localhost:3000
+npm run dev                       # desarrollo en http://localhost:3000 (assets sin minificar)
+npm run build && npm run preview  # producción en http://localhost:4173 (assets minificados)
 ```
+
+Modos:
+
+- **Desarrollo:** Webpack sirve la app con `mode: 'development'`, estilos inyectados con `style-loader` y bundles legibles sin minificar.
+- **Producción:** `npm run build` ejecuta el typecheck y genera en `dist/` bundles JS/CSS concatenados, minificados y con hash; `npm run preview` sirve `dist/` con fallback SPA para recargar rutas profundas.
 
 Recorrido sugerido:
 
@@ -50,6 +56,24 @@ Recorrido sugerido:
 
 `npm run test:coverage` exige umbrales del **90 %** en líneas, funciones, ramas y sentencias. Estado actual: 29 archivos, 90 tests, 99,64 % sentencias, 96,35 % ramas, 100 % funciones y 99,62 % líneas. Los tests mockean `fetch` y `localStorage`; no dependen de la red.
 
+### Ejemplo de test
+
+Los tests cubren utilidades puras, dominio, capas de aplicación, componentes por rol/nombre accesible y navegación de las tres vistas con `createMemoryRouter`. Ejemplo real de test de hook (`src/features/podcasts/hooks/usePodcastFilter.test.tsx`):
+
+```ts
+it('filters podcasts as the query changes', () => {
+  const { result } = renderHook(() => usePodcastFilter(podcasts));
+
+  expect(result.current.filteredPodcasts).toEqual(podcasts);
+
+  act(() => {
+    result.current.setQuery('song');
+  });
+
+  expect(result.current.filteredPodcasts).toEqual([podcasts[1]]);
+});
+```
+
 ## Funcionalidad y decisiones clave
 
 - **Listado y filtro:** datos reales de Apple, filtro por título y autor en cada pulsación, contador accesible y estado vacío anunciado.
@@ -88,6 +112,8 @@ src/
 - `shared/` nunca importa `pages/` ni `features/`.
 - Las props de cada componente viven en `<Componente>.types.ts` y los modelos en `domain/`.
 
+**Por qué esta división de componentes:** los componentes presentacionales (`PodcastCard`, `PodcastGrid`, `SearchBar`, `PodcastSidebar`, `EpisodeList`, `HtmlDescription`, `AudioPlayer`) reciben props tipadas y solo renderizan; las páginas componen y conectan datos; los hooks encapsulan comportamiento reutilizable (`usePodcastFilter`, `usePodcastDetail`, `useEpisode`) y Context API comparte el catálogo entre rutas. Así cada pieza se testea de forma aislada, se reutiliza (la sidebar en detalle y episodio) y un cambio de diseño o de datos queda confinado a una capa.
+
 ## Datos, HTTP y caché
 
 - **Listado:** `https://itunes.apple.com/us/rss/toppodcasts/limit=100/genre=1310/json`.
@@ -99,6 +125,7 @@ src/
 - Caché en `localStorage` con claves versionadas, envelope `{ schemaVersion, fetchedAt, data }` y TTL de 24 h.
 - Las entradas corruptas o inválidas se descartan, las peticiones concurrentes se deduplican (incluido `React.StrictMode`) y la caché caducada actúa como fallback si falla la red.
 - El acceso a `localStorage` está encapsulado en un adaptador seguro que degrada si lanza errores.
+- **Mejoras de la caché:** evita peticiones repetidas durante 24 h, hace instantánea la vuelta a vistas ya visitadas (el episodio se resuelve desde la caché del detalle sin llamadas extra), deduplica peticiones concurrentes y mantiene la app usable con datos caducados si la red falla.
 
 ## UI y accesibilidad
 
@@ -117,9 +144,10 @@ src/
 | Apple directo + AllOrigins fallback | Evita CORS sin depender siempre del proxy.                             | Latencia y dependencia de un tercero cuando se activa.                  |
 | Webpack 5                           | Requisito de entorno y control explícito del build.                    | Configuración manual de loaders y plugins.                              |
 | DOMPurify y `<audio>` nativo        | Seguridad en HTML externo y reproductor sin dependencias.              | Una dependencia pequeña y apariencia ligada al navegador.               |
+| SPA sin SSR                         | El enunciado pide navegación en cliente y no hay requisito SEO.        | Sin HTML prerenderizado para buscadores o redes sociales.               |
 
 ## Despliegue y releases
 
-- `netlify.toml` ejecuta `npm run build`, publica `dist/` y reescribe todas las rutas a `index.html` para deep links.
+- `netlify.toml` deja el proyecto listo para desplegar en Netlify: ejecuta `npm run build`, publica `dist/` y reescribe todas las rutas a `index.html` para deep links. Solo hay que conectar el repositorio y publicar el sitio.
 - `npm run release:patch|minor|major` valida árbol limpio y `main` sincronizada, ejecuta `verify`, actualiza la versión, crea commit y tag anotado y publica main + tag atómicamente.
-- Historial etiquetado: `v0.1.0` (entorno base), `v0.2.0` (home con mock), `v0.3.0` (home real, filtro, indicador, caché y detalle) y `v0.4.0` (detalle de episodio reproducible). La entrega final se etiqueta como `v1.0.0`.
+- Historial etiquetado: `v0.1.0` (entorno base), `v0.2.0` (home con mock), `v0.3.0` (home real, filtro, indicador, caché y detalle) y `v0.4.0` (detalle de episodio reproducible). El repositorio queda listo para etiquetar la entrega final como `v1.0.0` con `npm run release:major`.
