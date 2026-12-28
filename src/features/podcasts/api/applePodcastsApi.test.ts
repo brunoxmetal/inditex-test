@@ -109,7 +109,7 @@ describe('fetchTopPodcasts', () => {
 describe('fetchPodcastDetail', () => {
   it('maps the podcast and its episodes from the lookup payload', async () => {
     const fetchMock = stubJsonFetch(
-      createApplePodcastLookup(createAppleLookupPodcast(), [
+      createApplePodcastLookup(createAppleLookupPodcast({ trackCount: 66 }), [
         createAppleLookupEpisode(),
         createAppleLookupEpisode({
           id: 1002,
@@ -131,6 +131,7 @@ describe('fetchPodcastDetail', () => {
       author: 'The Joe Budden Network',
       imageUrl: 'https://example.com/artwork-600.jpg',
       summary: '',
+      episodeCount: 66,
       episodes: [
         {
           id: '1001',
@@ -164,6 +165,7 @@ describe('fetchPodcastDetail', () => {
           collectionId: '42',
           trackName: 'Fallback title',
           artworkUrl100: 'https://example.com/artwork-100.jpg',
+          trackCount: -1,
         },
         null,
         { wrapperType: 'podcastEpisode', trackId: 7 },
@@ -186,6 +188,7 @@ describe('fetchPodcastDetail', () => {
       author: '',
       summary: '',
       imageUrl: 'https://example.com/artwork-100.jpg',
+      episodeCount: 1,
     });
     expect(detail.episodes).toEqual([
       {

@@ -122,6 +122,16 @@ describe('podcastDetailCache', () => {
       JSON.stringify({
         schemaVersion: 1,
         fetchedAt: fixedDate,
+        data: { ...detail, episodeCount: -1 },
+      }),
+    );
+    expect(readPodcastDetailCache(detail.id, NOW)).toBeNull();
+
+    window.localStorage.setItem(
+      detailCacheKey,
+      JSON.stringify({
+        schemaVersion: 1,
+        fetchedAt: fixedDate,
         data: createPodcastDetail({ id: '999' }),
       }),
     );

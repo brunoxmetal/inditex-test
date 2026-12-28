@@ -14,7 +14,7 @@ export function PodcastDetailPage() {
           <PodcastSidebar podcast={podcast} />
           <section className={styles.episodes} aria-labelledby="episodes-heading">
             <h2 id="episodes-heading" className={styles.episodesHeading}>
-              Episodes: {podcast.episodes.length}
+              Episodes: {podcast.episodeCount}
             </h2>
             <EpisodeList podcastId={podcast.id} episodes={podcast.episodes} />
           </section>

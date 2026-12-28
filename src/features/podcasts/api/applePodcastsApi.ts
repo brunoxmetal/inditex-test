@@ -112,6 +112,10 @@ function readDurationMs(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
 }
 
+function readEpisodeCount(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null;
+}
+
 function isEpisodeResult(result: Record<string, unknown>): boolean {
   return result.wrapperType === PODCAST_EPISODE_KIND || result.kind === PODCAST_EPISODE_KIND;
 }
@@ -164,8 +168,9 @@ function mapApplePodcastLookup(payload: unknown): PodcastDetail {
     .filter(isEpisodeResult)
     .map(mapLookupEpisode)
     .filter((episode): episode is Episode => episode !== null);
+  const episodeCount = readEpisodeCount(podcastResult?.trackCount) ?? episodes.length;
 
-  return { ...podcast, episodes };
+  return { ...podcast, episodeCount, episodes };
 }
 
 function requestJson(url: string, options: PodcastRequestOptions): Promise<unknown> {
