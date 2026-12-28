@@ -28,10 +28,12 @@ export function createEpisode(overrides: Partial<Episode> = {}): Episode {
 }
 
 export function createPodcastDetail(overrides: Partial<PodcastDetail> = {}): PodcastDetail {
+  const episodes = overrides.episodes ?? [createEpisode()];
   return {
     ...createPodcast(),
-    episodes: [createEpisode()],
     ...overrides,
+    episodes,
+    episodeCount: overrides.episodeCount ?? episodes.length,
   };
 }
 
@@ -82,6 +84,7 @@ interface AppleLookupPodcastOverrides {
   readonly title?: string;
   readonly author?: string;
   readonly imageUrl?: string;
+  readonly trackCount?: number;
 }
 
 export function createAppleLookupPodcast(overrides: AppleLookupPodcastOverrides = {}) {
@@ -90,6 +93,7 @@ export function createAppleLookupPodcast(overrides: AppleLookupPodcastOverrides 
     title = 'The Joe Budden Podcast',
     author = 'The Joe Budden Network',
     imageUrl = 'https://example.com/artwork-600.jpg',
+    trackCount,
   } = overrides;
 
   return {
@@ -99,6 +103,7 @@ export function createAppleLookupPodcast(overrides: AppleLookupPodcastOverrides 
     collectionName: title,
     artistName: author,
     artworkUrl600: imageUrl,
+    ...(trackCount === undefined ? {} : { trackCount }),
   };
 }
 

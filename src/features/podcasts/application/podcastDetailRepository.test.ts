@@ -66,6 +66,7 @@ describe('podcastRepository.getPodcastDetail', () => {
       author: 'The Joe Budden Network',
       imageUrl: 'https://example.com/artwork-600.jpg',
       summary: 'Summary from the RSS catalog',
+      episodeCount: 1,
       episodes: [createEpisode()],
     });
     expect(readPodcastDetailCache(PODCAST_ID)?.value).toEqual(detail);

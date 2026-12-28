@@ -4,6 +4,8 @@ SPA para explorar los 100 podcasts musicales más populares de Apple, consultar 
 
 ## Cómo revisarlo
 
+Demo desplegada: <https://inditex-test.netlify.app/>
+
 ```bash
 npm ci
 npm run dev                       # desarrollo en http://localhost:3000 (assets sin minificar)
@@ -54,7 +56,7 @@ Recorrido sugerido:
 
 `npm run verify` encadena toda la puerta de calidad y es lo que ejecuta GitHub Actions en cada push a `main` y en cada pull request.
 
-`npm run test:coverage` exige umbrales del **90 %** en líneas, funciones, ramas y sentencias. Estado actual: 29 archivos, 90 tests, 99,64 % sentencias, 96,35 % ramas, 100 % funciones y 99,62 % líneas. Los tests mockean `fetch` y `localStorage`; no dependen de la red.
+`npm run test:coverage` exige umbrales del **90 %** en líneas, funciones, ramas y sentencias. Estado actual: 29 archivos, 90 tests, 99,64 % sentencias, 96,55 % ramas, 100 % funciones y 99,62 % líneas. Los tests mockean `fetch` y `localStorage`; no dependen de la red.
 
 ### Ejemplo de test
 
@@ -77,7 +79,7 @@ it('filters podcasts as the query changes', () => {
 ## Funcionalidad y decisiones clave
 
 - **Listado y filtro:** datos reales de Apple, filtro por título y autor en cada pulsación, contador accesible y estado vacío anunciado.
-- **Detalle y episodio:** sidebar reutilizable, tabla semántica de episodios y resolución del episodio desde la caché del detalle sin peticiones extra.
+- **Detalle y episodio:** sidebar reutilizable, contador total de episodios (`trackCount` de Apple con fallback al listado), tabla semántica de episodios y resolución del episodio desde la caché del detalle sin peticiones extra.
 - **Seguridad:** descripciones HTML interpretadas y saneadas con DOMPurify antes de `dangerouslySetInnerHTML`.
 - **Audio:** `<audio controls>` nativo con `episodeUrl` y fallback a `previewUrl`; sin fuente no se renderiza un reproductor falso.
 - **Navegación:** data router con loaders que resuelven datos vía repositorio e indicador de transición ligado a `useNavigation()`.
@@ -119,7 +121,7 @@ src/
 - **Listado:** `https://itunes.apple.com/us/rss/toppodcasts/limit=100/genre=1310/json`.
 - **Detalle:** `https://itunes.apple.com/lookup?id={podcastId}&media=podcast&entity=podcastEpisode&limit=20`.
 - **Proxy fallback:** `https://api.allorigins.win/raw?url={encodeURIComponent(url)}`.
-- `httpClient` usa `fetch` nativo con `AbortController`, timeout de 10 s, intento directo y fallback configurable a AllOrigins.
+- `httpClient` usa `fetch` nativo con `AbortController` y timeout de 10 s: intenta primero la API de Apple (responde con CORS y es más rápida) y recurre a AllOrigins como fallback si falla, ya que el proxy puede estar caído o lento.
 - Los DTOs se validan con `unknown` y narrowing; `feed.entry` se normaliza de objeto a array y se elige la imagen de mayor tamaño.
 - El lookup no incluye la descripción del podcast: el repositorio mezcla el `summary` del RSS por `collectionId`.
 - Caché en `localStorage` con claves versionadas, envelope `{ schemaVersion, fetchedAt, data }` y TTL de 24 h.
@@ -136,18 +138,18 @@ src/
 
 ## Trade-offs principales
 
-| Decisión                            | Motivo                                                                 | Coste asumido                                                           |
-| ----------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Data router con loaders             | Datos antes de pintar, URLs limpias e indicador con `useNavigation()`. | Acoplamiento a rutas y `createMemoryRouter` en tests.                   |
-| Context API + hooks                 | El estado compartido es acotado; no justifica un store externo.        | Escalado manual si crece la app.                                        |
-| Caché con TTL y deduplicación       | Persistencia sin backend y resiliencia ante fallos de red.             | Datos locales por navegador y posible obsolescencia con caché caducada. |
-| Apple directo + AllOrigins fallback | Evita CORS sin depender siempre del proxy.                             | Latencia y dependencia de un tercero cuando se activa.                  |
-| Webpack 5                           | Requisito de entorno y control explícito del build.                    | Configuración manual de loaders y plugins.                              |
-| DOMPurify y `<audio>` nativo        | Seguridad en HTML externo y reproductor sin dependencias.              | Una dependencia pequeña y apariencia ligada al navegador.               |
-| SPA sin SSR                         | El enunciado pide navegación en cliente y no hay requisito SEO.        | Sin HTML prerenderizado para buscadores o redes sociales.               |
+| Decisión                            | Motivo                                                                                                     | Coste asumido                                                                        |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Data router con loaders             | Datos antes de pintar, URLs limpias e indicador con `useNavigation()`.                                     | Acoplamiento a rutas y `createMemoryRouter` en tests.                                |
+| Context API + hooks                 | El estado compartido es acotado; no justifica un store externo.                                            | Escalado manual si crece la app.                                                     |
+| Caché con TTL y deduplicación       | Persistencia sin backend y resiliencia ante fallos de red.                                                 | Datos locales por navegador y posible obsolescencia con caché caducada.              |
+| Apple directo + AllOrigins fallback | Apple responde con CORS y es más rápido; AllOrigins queda como respaldo porque a veces está caído o lento. | Petición fallida extra cuando se activa el fallback y dependencia puntual del proxy. |
+| Webpack 5                           | Requisito de entorno y control explícito del build.                                                        | Configuración manual de loaders y plugins.                                           |
+| DOMPurify y `<audio>` nativo        | Seguridad en HTML externo y reproductor sin dependencias.                                                  | Una dependencia pequeña y apariencia ligada al navegador.                            |
+| SPA sin SSR                         | El enunciado pide navegación en cliente y no hay requisito SEO.                                            | Sin HTML prerenderizado para buscadores o redes sociales.                            |
 
 ## Despliegue y releases
 
-- `netlify.toml` deja el proyecto listo para desplegar en Netlify: ejecuta `npm run build`, publica `dist/` y reescribe todas las rutas a `index.html` para deep links. Solo hay que conectar el repositorio y publicar el sitio.
+- `netlify.toml` deja el proyecto listo para desplegar en Netlify: ejecuta `npm run build`, publica `dist/` y reescribe todas las rutas a `index.html` para deep links. Sitio publicado en <https://inditex-test.netlify.app/>.
 - `npm run release:patch|minor|major` valida árbol limpio y `main` sincronizada, ejecuta `verify`, actualiza la versión, crea commit y tag anotado y publica main + tag atómicamente.
 - Historial etiquetado: `v0.1.0` (entorno base), `v0.2.0` (home con mock), `v0.3.0` (home real, filtro, indicador, caché y detalle) y `v0.4.0` (detalle de episodio reproducible). El repositorio queda listo para etiquetar la entrega final como `v1.0.0` con `npm run release:major`.
